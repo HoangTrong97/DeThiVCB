@@ -1,4 +1,5 @@
 const STORAGE_KEY = "vcb_exam_studio_v1";
+const IS_LOCAL_HOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
 
 const state = {
   data: null,
@@ -77,7 +78,7 @@ const btnToggleNav = document.getElementById("btnToggleNav");
 
 async function init() {
   const [examsResp] = await Promise.all([
-    fetch("/data/exams.json"),
+    fetch("./data/exams.json"),
     refreshAiStatus(),
   ]);
   state.data = await examsResp.json();
@@ -87,6 +88,10 @@ async function init() {
 }
 
 async function refreshAiStatus() {
+  if (!IS_LOCAL_HOST) {
+    aiStatusPill.classList.add("hidden");
+    return;
+  }
   try {
     const resp = await fetch("/api/ai/status");
     state.aiStatus = await resp.json();
@@ -509,7 +514,9 @@ function renderQuestionCard(q, prog) {
           <div class="explanation-label">Giải thích chi tiết</div>
           <p class="explanation-text">${escapeHtml(mainExp || "Chưa có giải thích.")}</p>
           ${noteExp ? `<div class="note-callout">${escapeHtml(noteExp)}</div>` : ""}
-          <div class="ai-assist">
+          ${
+            IS_LOCAL_HOST
+              ? `<div class="ai-assist">
             <div class="ai-assist-controls">
               <button type="button" class="btn btn-outline btn-sm" data-ai-explain="${q.id}" ${aiState?.loading ? "disabled" : ""}>
                 ✨ ${aiState?.loading ? "Gemma 4 12B đang phân tích..." : "Hỏi Gemma 4 12B Local giải thích sâu hơn"}
@@ -531,7 +538,9 @@ function renderQuestionCard(q, prog) {
                 ? `<div class="ai-reply-box"><div class="ai-reply-head">🤖 Trợ lý Gemma 4 12B Local</div>${escapeHtml(aiState.reply)}</div>`
                 : ""
             }
-          </div>
+          </div>`
+              : ""
+          }
         </div>
       </div>
     `

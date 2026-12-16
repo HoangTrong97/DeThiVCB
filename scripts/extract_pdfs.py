@@ -11,7 +11,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 SOURCE_DIR = Path(r"D:\HỌC TẬP\VCB\DE2")
-OUT_PATH = Path(__file__).resolve().parent.parent / "public" / "data" / "exams.json"
+OUT_PATH = Path(__file__).resolve().parent.parent / "data" / "exams.json"
 
 EXAM_META = [
     {

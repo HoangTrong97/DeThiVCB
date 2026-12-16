@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.join(__dirname, "public");
+const PUBLIC_DIR = __dirname;
 const PORT = Number(process.env.PORT) || 3456;
 const HOST = "127.0.0.1";
 const OLLAMA_URL = process.env.OLLAMA_URL || "http://127.0.0.1:11434";
@@ -133,6 +133,17 @@ async function handleAiExplain(req, res) {
 async function handleStatic(reqPath, res) {
   let cleanPath = decodeURIComponent(reqPath.split("?")[0]);
   if (cleanPath === "/") cleanPath = "/index.html";
+
+  const isAllowed =
+    cleanPath === "/index.html" ||
+    cleanPath === "/styles.css" ||
+    cleanPath === "/app.js" ||
+    cleanPath.startsWith("/data/");
+
+  if (!isAllowed) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    return res.end("Not Found");
+  }
 
   const resolved = path.resolve(PUBLIC_DIR, `.${cleanPath}`);
   if (!resolved.startsWith(PUBLIC_DIR)) {
