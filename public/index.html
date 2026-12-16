@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VCB Exam Studio — Luyện Thi Tuyển Dụng Vietcombank</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button type="button" class="brand" id="btnHomeLogo" title="Về danh sách đề">
+        <span class="brand-badge">VCB</span>
+        <span class="brand-text">
+          <strong>VCB Exam Studio</strong>
+          <small>Luyện thi Tuyển dụng Vietcombank</small>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost hidden" id="btnBackHome">
+          ← Danh sách đề
+        </button>
+        <div class="ai-pill offline" id="aiStatusPill" title="Trạng thái Ollama local">
+          <span class="ai-dot"></span>
+          <span id="aiStatusText">Đang kiểm tra Gemma 4 12B...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- HOME VIEW -->
+    <section id="homeView" class="view">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="hero-eyebrow">Ngân hàng TMCP Ngoại thương Việt Nam • Bộ đề DE2</div>
+          <h1>Ôn luyện trắc nghiệm Vietcombank theo từng đề</h1>
+          <p class="hero-subtitle">
+            4 bộ đề • <span id="totalQuestionsBadge">304</span> câu hỏi • Chấm điểm &amp; giải thích tức thì ngay khi chọn đáp án • Tích hợp trợ lý AI <strong>Gemma 4 12B Local</strong>.
+          </p>
+        </div>
+        <div class="hero-stats" id="globalStats"></div>
+      </div>
+
+      <div class="search-panel">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="globalSearchInput"
+            placeholder="Tìm nhanh câu hỏi theo từ khóa trên cả 4 bộ đề (VD: Luật TCTD 2024, hộ kinh doanh, NPV, bảo lãnh...)"
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="btnClearSearch">Xóa</button>
+        </div>
+        <div id="searchResultsPanel" class="search-results hidden"></div>
+      </div>
+
+      <div class="exam-grid" id="examGrid"></div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" class="view hidden">
+      <div class="quiz-toolbar card">
+        <div class="quiz-toolbar-top">
+          <div>
+            <div class="quiz-exam-meta" id="quizExamMeta"></div>
+            <h2 class="quiz-exam-title" id="quizExamTitle"></h2>
+          </div>
+          <div class="quiz-score-pill" id="quizScorePill"></div>
+        </div>
+
+        <div class="quiz-controls">
+          <div class="control-group">
+            <label for="sectionFilter">Phần:</label>
+            <select id="sectionFilter"></select>
+          </div>
+          <div class="control-group">
+            <label for="statusFilter">Lọc:</label>
+            <select id="statusFilter">
+              <option value="all">Tất cả câu</option>
+              <option value="unanswered">Chưa làm</option>
+              <option value="wrong">Làm sai</option>
+              <option value="correct">Làm đúng</option>
+              <option value="bookmarked">Đã đánh dấu ★</option>
+            </select>
+          </div>
+          <div class="control-group view-toggle" role="group" aria-label="Chế độ hiển thị">
+            <button type="button" class="toggle-btn active" id="btnModeSingle">Từng câu</button>
+            <button type="button" class="toggle-btn" id="btnModeAll">Toàn bộ đề</button>
+          </div>
+          <div class="control-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btnRetryWrong">Ôn câu sai</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetExam">Làm lại đề</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <div class="quiz-main">
+          <div id="questionsContainer"></div>
+          <div class="single-nav hidden" id="singleNav">
+            <button type="button" class="btn btn-outline" id="btnPrevQ">← Câu trước</button>
+            <span class="nav-hint">Phím tắt: A/B/C/D chọn đáp án • ←/→ chuyển câu</span>
+            <button type="button" class="btn btn-primary" id="btnNextQ">Câu tiếp theo →</button>
+          </div>
+        </div>
+
+        <aside class="quiz-sidebar">
+          <div class="card sidebar-card">
+            <div class="sidebar-header">
+              <h3>Bảng câu hỏi</h3>
+              <button type="button" class="btn btn-ghost btn-sm mobile-only" id="btnToggleNav">Thu gọn</button>
+            </div>
+            <div class="nav-legend">
+              <span><i class="dot dot-unanswered"></i> Chưa làm</span>
+              <span><i class="dot dot-correct"></i> Đúng</span>
+              <span><i class="dot dot-wrong"></i> Sai</span>
+              <span><i class="dot dot-bookmarked"></i> Đánh dấu</span>
+            </div>
+            <div class="question-grid" id="questionGrid"></div>
+          </div>
+
+          <div class="card sidebar-card">
+            <h3>Kết quả theo phần</h3>
+            <div class="section-breakdown" id="sectionBreakdown"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
